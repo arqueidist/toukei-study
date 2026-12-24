@@ -35,7 +35,7 @@ export function Plot({ children, title }: { children: ReactNode; title: string }
   return (
     <svg role="img" aria-label={title} viewBox="0 0 500 244">
       {[20, 70, 120, 170, 220].map((y) => (
-        <path key={y} d={'M20 ' + y + 'H480'} stroke="#dbe2e7" />
+        <path key={y} d={'M20 ' + y + 'H480'} stroke="var(--plot-grid)" />
       ))}
       {children}
     </svg>

@@ -28,14 +28,14 @@ export function CorrelationSandbox() {
         </label>
       </div>
       <Plot title="相关性散点图">
-        <path d="M250 20V220M20 120H480" stroke="#98acbc" />
+        <path d="M250 20V220M20 120H480" stroke="var(--plot-axis)" />
         {x.map((a, i) => (
           <circle
             key={i}
             cx={250 + a * 54}
             cy={120 - y[i] * 24}
             r="5"
-            fill={a === 4 ? '#b84a32' : 'currentColor'}
+            fill={a === 4 ? 'var(--red)' : 'currentColor'}
           />
         ))}
       </Plot>

@@ -1,5 +1,25 @@
 import type { UserProgress } from '../types/toukei'
 const key = 'toukei-study.progress'
+const softwareKey = 'toukei-study.software-version'
+export type SoftwareVersion = '26' | '27+' | 'jamovi'
+
+export function loadPreferredSoftware(): SoftwareVersion {
+  try {
+    const v = localStorage.getItem(softwareKey)
+    if (v === '26' || v === '27+' || v === 'jamovi') return v
+  } catch {
+    /* Storage may be disabled. */
+  }
+  return '26'
+}
+
+export function savePreferredSoftware(version: SoftwareVersion) {
+  try {
+    localStorage.setItem(softwareKey, version)
+  } catch {
+    /* Storage may be disabled. */
+  }
+}
 const ids = (v: unknown) =>
   Array.isArray(v) &&
   v.every((id) => typeof id === 'string' && id.trim()) &&

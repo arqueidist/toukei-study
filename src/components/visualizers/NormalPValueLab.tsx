@@ -49,16 +49,17 @@ export function NormalPValueLab() {
             points={
               x(sign * hi) + ',220 ' + curve(sign * hi, sign * 5) + ' ' + x(sign * 5) + ',220'
             }
-            fill="#b84a32"
+            fill="var(--red)"
+            fillOpacity="0.85"
           />
         ))}
         <polyline points={curve(-5, 5)} stroke="currentColor" strokeWidth="2" fill="none" />
-        <path d={'M' + marker + ' 22V220'} stroke="#2d6a4f" strokeWidth="2" />
-        <text x={marker} y="17" textAnchor="middle">
+        <path d={'M' + marker + ' 22V220'} stroke="var(--green)" strokeWidth="2" />
+        <text x={marker} y="17" textAnchor="middle" fill="currentColor">
           {t < -5 ? '← t' : t > 5 ? 't →' : 't'}
         </text>
         {[-4, -2, 0, 2, 4].map((z) => (
-          <text key={z} x={x(z)} y="238" textAnchor="middle">
+          <text key={z} x={x(z)} y="238" textAnchor="middle" fill="currentColor">
             {z}
           </text>
         ))}

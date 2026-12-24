@@ -31,7 +31,7 @@ export function RegressionFitLab() {
       <Plot title="回归线与残差">
         {ys.map((y, i) => (
           <g key={i}>
-            <line x1={X(i)} x2={X(i)} y1={Y(y)} y2={Y(fit(i))} stroke="#b84a32" strokeWidth="2" />
+            <line x1={X(i)} x2={X(i)} y1={Y(y)} y2={Y(fit(i))} stroke="var(--red)" strokeWidth="2" />
             <circle cx={X(i)} cy={Y(y)} r="5" fill="currentColor" />
           </g>
         ))}

@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { importProgressJson, exportProgressJson } from '../lib/storage'
 import type { UserProgress } from '../types/toukei'
+import { useModalDialog } from '../lib/useModalDialog'
+
 export function BackupModal({
   progress,
   restore,
@@ -11,11 +13,11 @@ export function BackupModal({
   close: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const [error, setError] = useState(''),
-    [pending, setPending] = useState<UserProgress>()
-  useEffect(() => {
-    ref.current?.showModal()
-  }, [])
+  const [error, setError] = useState('')
+  const [pending, setPending] = useState<UserProgress>()
+
+  useModalDialog(ref)
+
   function download() {
     const a = document.createElement('a')
     a.href = URL.createObjectURL(
@@ -25,11 +27,21 @@ export function BackupModal({
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
+
   return (
-    <dialog ref={ref} onClose={close} aria-label="进度备份">
-      <h2>进度备份</h2>
-      <p>学习记录仅保存在当前浏览器。导入将替换现有进度。</p>
-      <button onClick={download}>导出 JSON</button>
+    <dialog
+      ref={ref}
+      {...({ closedby: 'any' } as Record<string, string>)}
+      onClose={close}
+      aria-labelledby="backup-modal-title"
+    >
+      <h2 id="backup-modal-title">进度备份</h2>
+      <p>学习记录仅保存在当前浏览器，不含 Gemini API Key。导入将替换现有进度。</p>
+      <div className="row">
+        <button type="button" className="primary" onClick={download}>
+          导出 JSON
+        </button>
+      </div>
       <p>
         <label>
           导入 JSON
@@ -52,13 +64,21 @@ export function BackupModal({
           />
         </label>
       </p>
-      <p role="alert">{error}</p>
-      {pending && (
-        <button className="primary" onClick={() => restore(pending)}>
-          确认替换（{pending.quizHistory.length} 次答题）
-        </button>
+      {error && (
+        <p role="alert" className="bad">
+          {error}
+        </p>
       )}
-      <button onClick={close}>关闭</button>
+      <div className="ai-actions">
+        {pending && (
+          <button type="button" className="primary" onClick={() => restore(pending)}>
+            确认替换（{pending.completedLessonIds.length} 课 · {pending.quizHistory.length} 次答题）
+          </button>
+        )}
+        <button type="button" onClick={() => ref.current?.close()}>
+          关闭
+        </button>
+      </div>
     </dialog>
   )
 }

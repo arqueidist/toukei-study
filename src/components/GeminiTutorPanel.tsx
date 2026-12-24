@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { streamGeminiInteraction, type GeminiSettings } from '../lib/gemini'
-import { GeminiContext } from './GeminiSettingsModal'
+import { GeminiContext } from './GeminiContext'
 
 function inline(line: string) {
   return line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((s, i) =>

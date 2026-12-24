@@ -47,7 +47,9 @@ function WorkedExampleBox({
     <section className="example-card" aria-label="手算例题与分步解析">
       <div className="example-head">
         <div>
-          <span className="pill">手算例题 {variantIdx + 1}/{variants.length}</span>
+          <span className="pill">
+            手算例题 {variantIdx + 1}/{variants.length}
+          </span>
           <h3>{current.labelZh}</h3>
         </div>
         {variants.length > 1 && (
@@ -83,11 +85,7 @@ function WorkedExampleBox({
       )}
 
       <div className="row example-controls">
-        <button
-          type="button"
-          aria-pressed={showHint}
-          onClick={() => setShowHint((v) => !v)}
-        >
+        <button type="button" aria-pressed={showHint} onClick={() => setShowHint((v) => !v)}>
           {showHint ? '隐藏解题提示' : '看解题提示'}
         </button>
         {!allShown && (
@@ -99,10 +97,7 @@ function WorkedExampleBox({
             {revealed === 0 ? '分步看答案（第 1 步）' : `显示第 ${revealed + 1} 步`}
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => setRevealed(allShown ? 0 : totalSteps)}
-        >
+        <button type="button" onClick={() => setRevealed(allShown ? 0 : totalSteps)}>
           {allShown ? '收起全部答案' : '一键展开全部步骤'}
         </button>
       </div>
@@ -141,8 +136,14 @@ function WorkedExampleBox({
 
 export function LessonView(props: Study) {
   const { id, progress, go } = props
-  const l = LESSONS.find((x) => x.id === id)!
-  const matches = labs.filter((x) => x.lessonId === (related[id] ?? id))
+  const lessonIdx = Math.max(
+    0,
+    LESSONS.findIndex((x) => x.id === id),
+  )
+  const l = LESSONS[lessonIdx] ?? LESSONS[0]
+  const prevLesson = lessonIdx > 0 ? LESSONS[lessonIdx - 1] : null
+  const nextLesson = lessonIdx < LESSONS.length - 1 ? LESSONS[lessonIdx + 1] : null
+  const matches = labs.filter((x) => x.lessonId === (related[l.id] ?? l.id))
 
   const [activeTerm, setActiveTerm] = useState<GlossaryEntry | null>(null)
   const [popoverOpen, setPopoverOpen] = useState(false)
@@ -165,13 +166,34 @@ export function LessonView(props: Study) {
     return () => el.removeEventListener('toggle', onToggle)
   }, [hasNativePopover])
 
+  useEffect(() => {
+    if (hasNativePopover || !popoverOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPopoverOpen(false)
+    }
+    const onPointerDown = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null
+      if (!target) return
+      if (popoverRef.current?.contains(target) || target.closest('.term-chip')) return
+      setPopoverOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('mousedown', onPointerDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('mousedown', onPointerDown)
+    }
+  }, [hasNativePopover, popoverOpen])
+
   function openTerm(entry: GlossaryEntry, trigger: HTMLButtonElement) {
     setActiveTerm(entry)
     const el = popoverRef.current
     if (el && hasNativePopover && typeof el.showPopover === 'function') {
       try {
         if (el.matches(':popover-open')) el.hidePopover()
-        ;(el as HTMLElement & { showPopover: (opts?: { source?: HTMLElement }) => void }).showPopover({
+        ;(
+          el as HTMLElement & { showPopover: (opts?: { source?: HTMLElement }) => void }
+        ).showPopover({
           source: trigger,
         })
         setPopoverOpen(true)
@@ -225,13 +247,13 @@ export function LessonView(props: Study) {
     <div className="desk">
       <Syllabus
         items={LESSONS}
-        id={id}
+        id={l.id}
         done={progress.completedLessonIds}
         select={(v) => go('lesson', v)}
       />
       <article>
         <small>
-          第 {l.stage} 阶　/　课程 {LESSONS.indexOf(l) + 1}　/　{l.titleJa}
+          第 {l.stage} 阶　/　课程 {lessonIdx + 1} / {LESSONS.length}　/　{l.titleJa}
         </small>
         <h1>{l.titleZh}</h1>
 
@@ -284,7 +306,9 @@ export function LessonView(props: Study) {
 
         <h2>看表指南</h2>
         <p>{terms(l.readingGuideZh)}</p>
-        <p className="note">SPSS 26 / 27+　{matches[0].versionDiffNoteZh}</p>
+        {matches[0]?.versionDiffNoteZh && (
+          <p className="note">SPSS 26 / 27+　{matches[0].versionDiffNoteZh}</p>
+        )}
 
         <h2>易混概念对比</h2>
         <div className="scroll">
@@ -320,15 +344,34 @@ export function LessonView(props: Study) {
         <h2>方法选择提示</h2>
         <p>{terms(l.methodTipZh)}</p>
         <div className="row">
-          <Complete {...props} label="标记本课已完成" field="completedLessonIds" />
-          <button onClick={() => go('tools', 'advisor')}>打开方法选择决策树</button>
-          <button onClick={() => go('quiz', id)}>日语读表刷题</button>
+          <Complete {...props} id={l.id} label="标记本课已完成" field="completedLessonIds" />
+          <button type="button" onClick={() => go('tools', 'advisor')}>
+            打开方法选择决策树
+          </button>
+          <button type="button" onClick={() => go('quiz', l.id)}>
+            日语读表刷题
+          </button>
           {matches.map((m) => (
-            <button key={m.id} onClick={() => go('lab', m.id)}>
+            <button type="button" key={m.id} onClick={() => go('lab', m.id)}>
               SPSS · {m.titleZh}
             </button>
           ))}
         </div>
+
+        <nav className="pager" aria-label="课程翻页">
+          {prevLesson ? (
+            <button type="button" onClick={() => go('lesson', prevLesson.id)}>
+              ← 上一课：{prevLesson.titleZh}
+            </button>
+          ) : (
+            <span />
+          )}
+          {nextLesson && (
+            <button type="button" className="primary" onClick={() => go('lesson', nextLesson.id)}>
+              下一课：{nextLesson.titleZh} →
+            </button>
+          )}
+        </nav>
 
         <div
           id={popoverId}

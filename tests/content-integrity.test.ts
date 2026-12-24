@@ -3,6 +3,7 @@ import labs from '../src/data/generated-spss-labs.json'
 import { LESSONS } from '../src/data/lessons'
 import { QUIZZES } from '../src/data/quizzes'
 import { GLOSSARY } from '../src/data/glossary'
+import { COUNTS, DEFAULT_LAB_ID, DEFAULT_LESSON_ID } from '../src/data/meta'
 import { chiSquareCdf, fCdf, oneWayAnova, tTwoTailedP } from '../src/lib/stats'
 
 const stages = [1, 2, 3]
@@ -10,6 +11,14 @@ function unique(items: { id: string }[]) {
   expect(new Set(items.map(i => i.id)).size).toBe(items.length)
   for (const item of items) expect(item.id.trim()).toBeTruthy()
 }
+
+it('keeps lightweight meta counts and default IDs in sync with content datasets', () => {
+  expect(COUNTS.lessons).toBe(LESSONS.length)
+  expect(COUNTS.quizzes).toBe(QUIZZES.length)
+  expect(COUNTS.labs).toBe(labs.length)
+  expect(LESSONS[0].id).toBe(DEFAULT_LESSON_ID)
+  expect(labs[0].id).toBe(DEFAULT_LAB_ID)
+})
 
 it('links the three stages to every lab and quiz', () => {
   unique(LESSONS)

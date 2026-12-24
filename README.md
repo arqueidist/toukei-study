@@ -5,7 +5,9 @@
 ## 在线访问与跨设备使用
 
 - 在线版（GitHub Pages）：`https://arqueidist.github.io/toukei-study/`
-- 所有学习进度保存在浏览器本地 `localStorage`；换电脑使用时，点击右上角「进度备份」导出 JSON 并在新电脑导入即可无缝同步。
+- 所有学习进度、软件版本偏好（SPSS 26 / 27+ / jamovi）与深浅色主题设置保存在浏览器本地 `localStorage`；换电脑使用时，点击右上角「进度备份」导出 JSON 并在新电脑导入即可无缝同步。
+- 支持 URL Hash 深链（如 `#lesson/t-test`、`#lab/lab-02`、`#quiz/anova`、`#words/有意確率`），刷新页面或浏览器前进/后退可保持当前位置。
+- 刷题页支持键盘快捷键：`1`–`4` 选答案、`Enter` 提交/下一题、`H` 切换提示、`E` 切换详解，每轮结束后可一键专项复练本轮错题。
 - 如使用 Gemini AI 辅助功能，API Key 仅保存在本机浏览器中，不会写入代码仓库或上传至 GitHub。
 
 ## 启动与验证

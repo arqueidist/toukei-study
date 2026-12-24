@@ -33,7 +33,12 @@ export function VisualizersView({ go, id }: { go: Navigate; id?: string }) {
       <h1>互动实验室</h1>
       <div className="row">
         {(Object.keys(names) as (keyof typeof tools)[]).map((k) => (
-          <button key={k} aria-current={k === name} onClick={() => set(k)}>
+          <button
+            key={k}
+            type="button"
+            aria-current={k === name ? 'true' : undefined}
+            onClick={() => set(k)}
+          >
             {names[k]}
           </button>
         ))}
