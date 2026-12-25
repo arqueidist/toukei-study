@@ -1,5 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { loadGeminiSettings } from './lib/gemini'
+import { countFsrsDue } from './lib/fsrs'
+import { useFsrsNow } from './lib/useFsrsNow'
 import { loadProgress, saveProgress } from './lib/storage'
 import { COUNTS, DEFAULT_LAB_ID, DEFAULT_LESSON_ID } from './data/meta'
 import { formatHash, parseHash, TABS, type Tab } from './lib/route'
@@ -137,6 +139,13 @@ export default function App() {
     [progress.quizHistory],
   )
 
+  const fsrsClock = useFsrsNow(progress.fsrsCards)
+
+  const fsrsDueCount = useMemo(
+    () => countFsrsDue(progress.fsrsCards, progress.wrongQuizIds, Math.max(fsrsClock, Date.now())),
+    [fsrsClock, progress.fsrsCards, progress.wrongQuizIds],
+  )
+
   const overallPercent = useMemo(() => {
     const done =
       progress.completedLessonIds.length +
@@ -182,6 +191,19 @@ export default function App() {
             课程 {progress.completedLessonIds.length}/{COUNTS.lessons}　答题 {answeredQuizCount}/
             {COUNTS.quizzes}　错题 {progress.wrongQuizIds.length}　实操{' '}
             {progress.completedLabIds.length}/{COUNTS.labs}
+            {fsrsDueCount > 0 && (
+              <>
+                {'　'}
+                <button
+                  type="button"
+                  className="fsrs-header-pill"
+                  onClick={() => go('quiz', 'fsrs')}
+                  title="打开 FSRS 错题回炉模式"
+                >
+                  回炉到期 {fsrsDueCount}
+                </button>
+              </>
+            )}
           </div>
           <div className="ai-actions">
             <button

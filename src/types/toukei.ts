@@ -1,3 +1,5 @@
+import type { FsrsCardMap } from '../lib/fsrs'
+
 export type StageId = 1 | 2 | 3
 interface Topic {
   id: string
@@ -107,4 +109,5 @@ export interface UserProgress {
   completedLabIds: string[]
   wrongQuizIds: string[]
   quizHistory: { quizId: string; selectedIndex: number; correct: boolean; timestamp: number }[]
+  fsrsCards?: FsrsCardMap
 }

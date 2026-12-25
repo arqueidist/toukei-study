@@ -1,4 +1,5 @@
 import type { UserProgress } from '../types/toukei'
+import { isValidFsrsCardMap } from './fsrs'
 const key = 'toukei-study.progress'
 const softwareKey = 'toukei-study.software-version'
 export type SoftwareVersion = '26' | '27+' | 'jamovi'
@@ -45,7 +46,8 @@ export function importProgressJson(
           typeof a.correct === 'boolean' &&
           Number.isFinite(a.timestamp) &&
           a.timestamp >= 0,
-      )
+      ) &&
+      (p.fsrsCards === undefined || isValidFsrsCardMap(p.fsrsCards))
     )
       return { ok: true, data: p }
   } catch {
@@ -70,9 +72,38 @@ export function loadProgress(): UserProgress {
 }
 export function exportProgressJson(p: UserProgress) {
   const { version, completedLessonIds, completedLabIds, wrongQuizIds } = p
-  const quizHistory = p.quizHistory.map(({ quizId, selectedIndex, correct, timestamp }) =>
-    ({ quizId, selectedIndex, correct, timestamp }))
-  return JSON.stringify({ version, completedLessonIds, completedLabIds, wrongQuizIds, quizHistory }, null, 2)
+  const quizHistory = p.quizHistory.map(({ quizId, selectedIndex, correct, timestamp }) => ({
+    quizId,
+    selectedIndex,
+    correct,
+    timestamp,
+  }))
+  const base: UserProgress = {
+    version,
+    completedLessonIds,
+    completedLabIds,
+    wrongQuizIds,
+    quizHistory,
+  }
+  if (p.fsrsCards && Object.keys(p.fsrsCards).length > 0) {
+    const cleanCards: NonNullable<UserProgress['fsrsCards']> = {}
+    for (const [cardId, c] of Object.entries(p.fsrsCards)) {
+      cleanCards[cardId] = {
+        id: c.id,
+        state: c.state,
+        stability: c.stability,
+        difficulty: c.difficulty,
+        elapsedDays: c.elapsedDays,
+        scheduledDays: c.scheduledDays,
+        reps: c.reps,
+        lapses: c.lapses,
+        due: c.due,
+        lastReview: c.lastReview,
+      }
+    }
+    base.fsrsCards = cleanCards
+  }
+  return JSON.stringify(base, null, 2)
 }
 export function saveProgress(p: UserProgress) {
   try {

@@ -72,7 +72,11 @@ export function BackupModal({
       <div className="ai-actions">
         {pending && (
           <button type="button" className="primary" onClick={() => restore(pending)}>
-            确认替换（{pending.completedLessonIds.length} 课 · {pending.quizHistory.length} 次答题）
+            确认替换（{pending.completedLessonIds.length} 课 · {pending.quizHistory.length} 次答题
+            {pending.fsrsCards && Object.keys(pending.fsrsCards).length > 0
+              ? ` · ${Object.keys(pending.fsrsCards).length} 张 FSRS 卡片`
+              : ''}
+            ）
           </button>
         )}
         <button type="button" onClick={() => ref.current?.close()}>
